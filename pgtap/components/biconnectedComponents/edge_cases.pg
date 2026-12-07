@@ -1,0 +1,25 @@
+/*
+ * This file is part of the pgRouting project.
+ * Copyright (c) 2026-2026 pgRouting developers
+ * License: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+ */
+
+BEGIN;
+
+SELECT plan(2);
+
+PREPARE only_loop AS
+SELECT * FROM pgr_biconnectedComponents(
+  'SELECT 1 AS id, 5 AS source, 5 AS target, 1.0::FLOAT AS cost');
+
+SELECT is_empty('only_loop', 'Graph with only a self-loop: no components');
+
+PREPARE edge_and_loop AS
+SELECT component, edge FROM pgr_biconnectedComponents(
+  'SELECT * FROM (VALUES (1, 1, 2, 1.0::FLOAT), (2, 9, 9, 1.0))
+   AS t(id, source, target, cost)');
+
+SELECT set_eq('edge_and_loop', 'VALUES (1::BIGINT, 1::BIGINT)', 'Self-loop is not part of a component');
+
+SELECT * FROM finish();
+ROLLBACK;
