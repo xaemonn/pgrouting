@@ -361,6 +361,11 @@ Point_on_edge_t fetch_point(
 
     point.edge_id = getBigInt(tuple, tupdesc, info[1]);
     point.fraction = getFloat8(tuple, tupdesc, info[2]);
+    if (!(point.fraction >= 0 && point.fraction <= 1)) {
+        ereport(ERROR,
+                (errmsg("Invalid value of 'fraction': %f", point.fraction),
+                 errhint("'fraction' must be between 0 and 1")));
+    }
 
     if (column_found(info[3].colNumber)) {
         point.side = getChar(tuple, tupdesc, info[3], false, 'b');
